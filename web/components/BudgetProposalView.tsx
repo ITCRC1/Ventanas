@@ -409,6 +409,8 @@ function Kpi({
   );
 }
 
+const ALTO_BARRAS = 72; // px — ver la nota en la gráfica mes a mes
+
 function Tablero({
   d,
   porCat,
@@ -491,13 +493,17 @@ function Tablero({
         {/* Mes a mes, compacto */}
         <div className="rounded border border-slate-200 bg-white p-2.5">
           <div className="mb-1.5 text-xs font-bold text-slate-800">Month by month</div>
-          <div className="flex h-24 items-end gap-1">
+          {/* ⚠️ El alto de la barra va en PIXELES, no en %. Un alto en % se
+              resuelve contra el padre, y el padre de cada barra es una columna
+              flex sin alto propio: el porcentaje daba cero y la gráfica salía
+              en blanco. */}
+          <div className="flex items-end gap-1" style={{ height: ALTO_BARRAS + 14 }}>
             {meses.map((v, i) => (
               <div key={MES[i]} className="flex flex-1 flex-col items-center gap-1">
                 <div
                   title={`${MES[i]}: ${usd(v)}`}
                   className={`w-full rounded-t-sm ${i === iPico ? "bg-[#163C5E]" : "bg-[#1161AA]"}`}
-                  style={{ height: `${Math.max((v / pico) * 100, v ? 2 : 0)}%` }}
+                  style={{ height: Math.max((v / pico) * ALTO_BARRAS, v ? 2 : 0) }}
                 />
                 <span className="text-[9px] text-slate-500">{MES[i].slice(0, 1)}</span>
               </div>
