@@ -304,20 +304,6 @@ export function BudgetProposalView() {
             );
           })}
         </div>
-        {/* Mientras se edita, este parrafo solo roba alto: explica como se
-            arma la PROPUESTA, no como se escribe la grilla —que tiene su propia
-            ayuda arriba de la tabla—. */}
-        <p
-          className={`border-t border-teal-200 px-3 py-1.5 text-xs text-slate-600 ${
-            vista === "grid" ? "hidden" : ""
-          }`}
-        >
-          The <b>Job Cost is the standard</b>: each line&apos;s remaining splits across the four
-          tranches and they have to add up to it &mdash; that is what <b>Unplaced</b> checks. The
-          proposal is <b>overdue + carry-over + plan</b>, and whatever did not happen is parked in
-          the first week of the year so it is visible and someone moves it knowingly. This screen
-          changes nothing.
-        </p>
       </div>
 
       {abierto ? (
@@ -455,8 +441,8 @@ function Tablero({
   const picoQ = Math.max(...trimestres, 1);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Kpi
           rotulo={`${d.anio} Budget`}
           valor={usd(total)}
@@ -473,20 +459,14 @@ function Tablero({
           valor={usd(meses[iPico])}
           nota={`${MES[iPico]} · ${total ? ((meses[iPico] / total) * 100).toFixed(0) : 0}% of the year`}
         />
-        <Kpi
-          rotulo="Outside this year"
-          valor={usd(t.posterior)}
-          nota="planned for later years"
-          tono="aviso"
-        />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-2 lg:grid-cols-2">
         {/* Cuándo sale la plata */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">By quarter</div>
+        <div className="rounded border border-slate-200 bg-white p-2.5">
+          <div className="mb-1.5 text-xs font-bold text-slate-800">By quarter</div>
           {trimestres.map((v, i) => (
-            <div key={`Q${i + 1}`} className="mb-2">
+            <div key={`Q${i + 1}`} className="mb-1">
               <div className="flex items-baseline justify-between text-xs">
                 <span className="font-semibold text-slate-600">
                   Q{i + 1} · {MES[i * 3]}–{MES[i * 3 + 2]}
@@ -498,23 +478,20 @@ function Tablero({
                   </span>
                 </span>
               </div>
-              <div className="mt-1 h-2.5 rounded-sm bg-slate-100">
+              <div className="mt-0.5 h-2 rounded-sm bg-slate-100">
                 <div
-                  className="h-2.5 rounded-sm bg-[#1161AA]"
+                  className="h-2 rounded-sm bg-[#1161AA]"
                   style={{ width: `${(v / picoQ) * 100}%` }}
                 />
               </div>
             </div>
           ))}
-          <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            The shape of the year: where the cash actually goes out.
-          </div>
         </div>
 
         {/* Mes a mes, compacto */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">Month by month</div>
-          <div className="flex h-36 items-end gap-1">
+        <div className="rounded border border-slate-200 bg-white p-2.5">
+          <div className="mb-1.5 text-xs font-bold text-slate-800">Month by month</div>
+          <div className="flex h-24 items-end gap-1">
             {meses.map((v, i) => (
               <div key={MES[i]} className="flex flex-1 flex-col items-center gap-1">
                 <div
@@ -526,24 +503,21 @@ function Tablero({
               </div>
             ))}
           </div>
-          <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            The dark bar is {MES[iPico]}, the peak month.
-          </div>
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-2 lg:grid-cols-2">
         {/* En qué se va */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">Where the year goes</div>
+        <div className="rounded border border-slate-200 bg-white p-2.5">
+          <div className="mb-1.5 text-xs font-bold text-slate-800">Where the year goes</div>
           {secciones.slice(0, 7).map((r) => (
-            <div key={r.cat} className="mb-2 flex items-center gap-2 text-xs">
+            <div key={r.cat} className="mb-1 flex items-center gap-2 text-[11px]">
               <span className="w-44 shrink-0 truncate font-semibold text-teal-900" title={r.cat}>
                 {r.cat}
               </span>
-              <div className="h-2.5 flex-1 rounded-sm bg-slate-100">
+              <div className="h-2 flex-1 rounded-sm bg-slate-100">
                 <div
-                  className="h-2.5 rounded-sm bg-teal-600"
+                  className="h-2 rounded-sm bg-teal-600"
                   style={{ width: `${(r.total / (secciones[0]?.total || 1)) * 100}%` }}
                 />
               </div>
@@ -558,7 +532,7 @@ function Tablero({
         </div>
 
         {/* Las cinco que mandan */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="rounded border border-slate-200 bg-white p-2.5">
           <div className="mb-1 text-sm font-bold text-slate-800">The five biggest</div>
           <div className="mb-3 text-xs text-slate-500">
             They hold <b>{concentracion.toFixed(0)}%</b> of the {d.anio} budget.
@@ -619,104 +593,91 @@ function ResumenPorMes({
     .sort((a, b) => b.total - a.total);
 
   return (
-    <div className="space-y-4">
-      {/* El número del año, arriba de todo y en grande. */}
-      <div className="rounded-lg border border-[#163C5E] bg-[#1161AA] px-5 py-4 text-white">
-        <div className="text-xs font-semibold uppercase tracking-wide text-white/70">
+    <div className="space-y-2">
+      {/* El número del año en UNA linea: antes ocupaba un bloque de tres y
+          empujaba las tablas fuera de la pantalla. */}
+      <div className="flex flex-wrap items-baseline gap-x-3 rounded border border-[#163C5E] bg-[#1161AA] px-2 py-0.5 text-white">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-white/70">
           {d.anio} Budget
-        </div>
-        <div className="tabular text-4xl font-bold">{usd(total)}</div>
-        <div className="mt-1 text-xs text-white/80">
+        </span>
+        <span className="tabular text-xl font-bold">{usd(total)}</span>
+        <span className="text-[11px] text-white/70">
           {t.lineas} Job Cost lines · {secciones.length} sections with activity
+        </span>
+      </div>
+
+      {/* Las dos tablas, lado a lado: juntas entran en una pantalla. */}
+      <div className="grid gap-2 lg:grid-cols-2">
+        <div className="overflow-hidden rounded border border-slate-200 bg-white">
+          <table className="w-full border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-100 text-slate-700">
+                <th className="px-2 py-1 text-left font-semibold">Month</th>
+                <th className="px-2 py-1 text-right font-semibold">Amount</th>
+                <th className="px-2 py-1 text-right font-semibold">% of year</th>
+                <th className="px-2 py-1 text-left font-semibold">&nbsp;</th>
+              </tr>
+            </thead>
+            <tbody>
+              {meses.map((v, i) => (
+                <tr key={MES[i]} className="border-b border-slate-100">
+                  <td className="px-2 py-0.5 font-semibold text-slate-700">{MES[i]}</td>
+                  <td className="tabular px-2 py-0.5 text-right font-semibold">
+                    {v ? usd(v) : "—"}
+                  </td>
+                  <td className="tabular px-2 py-0.5 text-right text-slate-500">
+                    {v && total ? `${((v / total) * 100).toFixed(1)}%` : ""}
+                  </td>
+                  <td className="w-1/2 px-2 py-0.5">
+                    <div
+                      className="h-2 rounded-sm bg-[#1161AA]"
+                      style={{ width: `${Math.max((v / pico) * 100, v ? 1 : 0)}%` }}
+                    />
+                  </td>
+                </tr>
+              ))}
+              <tr className="bg-[#1161AA] font-bold text-white">
+                <td className="px-2 py-1">TOTAL {d.anio}</td>
+                <td className="tabular px-2 py-1 text-right">{usd(total)}</td>
+                <td className="px-2 py-1 text-right">100%</td>
+                <td />
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
 
-      {/* Los doce meses, con barra para que el perfil del año se vea solo. */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="bg-slate-100 text-slate-700">
-              <th className="px-3 py-2 text-left font-semibold">Month</th>
-              <th className="px-3 py-2 text-right font-semibold">Amount</th>
-              <th className="px-3 py-2 text-right font-semibold">% of year</th>
-              <th className="px-3 py-2 text-left font-semibold">&nbsp;</th>
-            </tr>
-          </thead>
-          <tbody>
-            {meses.map((v, i) => (
-              <tr key={MES[i]} className="border-b border-slate-100">
-                <td className="px-3 py-1.5 font-semibold text-slate-700">{MES[i]}</td>
-                <td className="tabular px-3 py-1.5 text-right font-semibold">{v ? usd(v) : "—"}</td>
-                <td className="tabular px-3 py-1.5 text-right text-slate-500">
-                  {v && total ? `${((v / total) * 100).toFixed(1)}%` : ""}
-                </td>
-                <td className="w-1/2 px-3 py-1.5">
-                  <div
-                    className="h-3 rounded-sm bg-[#1161AA]"
-                    style={{ width: `${Math.max((v / pico) * 100, v ? 1 : 0)}%` }}
-                  />
-                </td>
+        {/* En qué se va el año. */}
+        <div className="overflow-hidden rounded border border-slate-200 bg-white">
+          <table className="w-full border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-100 text-slate-700">
+                <th className="px-2 py-1 text-left font-semibold">Section</th>
+                <th className="px-2 py-1 text-right font-semibold">Lines</th>
+                <th className="px-2 py-1 text-right font-semibold">{d.anio} amount</th>
+                <th className="px-2 py-1 text-right font-semibold">% of year</th>
               </tr>
-            ))}
-            <tr className="bg-[#1161AA] font-bold text-white">
-              <td className="px-3 py-2">TOTAL {d.anio}</td>
-              <td className="tabular px-3 py-2 text-right">{usd(total)}</td>
-              <td className="px-3 py-2 text-right">100%</td>
-              <td />
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* En qué se va el año. */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="bg-slate-100 text-slate-700">
-              <th className="px-3 py-2 text-left font-semibold">Section</th>
-              <th className="px-3 py-2 text-right font-semibold">Lines</th>
-              <th className="px-3 py-2 text-right font-semibold">{d.anio} amount</th>
-              <th className="px-3 py-2 text-right font-semibold">% of year</th>
-            </tr>
-          </thead>
-          <tbody>
-            {secciones.map((r) => (
-              <tr key={r.cat} className="border-b border-slate-100 hover:bg-slate-50">
-                <td className="px-3 py-1.5 font-semibold text-teal-900">{r.cat.toUpperCase()}</td>
-                <td className="tabular px-3 py-1.5 text-right text-slate-400">{r.n}</td>
-                <td className="tabular px-3 py-1.5 text-right font-semibold">{usd(r.total)}</td>
-                <td className="tabular px-3 py-1.5 text-right text-slate-500">
-                  {total ? `${((r.total / total) * 100).toFixed(1)}%` : ""}
+            </thead>
+            <tbody>
+              {secciones.map((r) => (
+                <tr key={r.cat} className="border-b border-slate-100 hover:bg-slate-50">
+                  <td className="px-2 py-0.5 font-semibold text-teal-900">{r.cat.toUpperCase()}</td>
+                  <td className="tabular px-2 py-0.5 text-right text-slate-400">{r.n}</td>
+                  <td className="tabular px-2 py-0.5 text-right font-semibold">{usd(r.total)}</td>
+                  <td className="tabular px-2 py-0.5 text-right text-slate-500">
+                    {total ? `${((r.total / total) * 100).toFixed(1)}%` : ""}
+                  </td>
+                </tr>
+              ))}
+              <tr className="bg-slate-800 font-bold text-white">
+                <td className="px-2 py-1">TOTAL</td>
+                <td className="tabular px-2 py-1 text-right">
+                  {secciones.reduce((s, r) => s + r.n, 0)}
                 </td>
+                <td className="tabular px-2 py-1 text-right">{usd(total)}</td>
+                <td className="px-2 py-1 text-right">100%</td>
               </tr>
-            ))}
-            <tr className="bg-slate-800 font-bold text-white">
-              <td className="px-3 py-2">TOTAL</td>
-              <td className="tabular px-3 py-2 text-right">
-                {secciones.reduce((s, r) => s + r.n, 0)}
-              </td>
-              <td className="tabular px-3 py-2 text-right">{usd(total)}</td>
-              <td className="px-3 py-2 text-right">100%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* ⚠️ Lo que NO entra en el año, dicho sin rodeos: un dueño que ve
-          «4.3 M» tiene que saber que hay plata del proyecto esperando afuera. */}
-      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
-        <div className="font-semibold text-amber-900">Outside {d.anio}</div>
-        <div className="mt-1 text-amber-800">
-          The project has <b className="tabular">{usd(t.remanente)}</b> left to spend in total. Of
-          that, <b className="tabular">{usd(total)}</b> is planned for {d.anio} and{" "}
-          <b className="tabular">{usd(t.posterior)}</b> sits in later years.
-          {t.sin_ubicar > 0.5 || t.sin_ubicar < -0.5 ? (
-            <>
-              {" "}
-              There is <b className="tabular">{usd(t.sin_ubicar)}</b> the schedule does not place in
-              any year.
-            </>
-          ) : null}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

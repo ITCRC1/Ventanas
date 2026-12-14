@@ -68,3 +68,4 @@ verificación, y `ROLLBACK` o `COMMIT` según cómo termine el archivo.
 | Archivo | Qué arregla |
 |---|---|
 | `2026-11-07_lafise_legacy.sql` | Saca las 178 filas del ETL viejo (`import_batch = 'excel-legacy'`) de la cuenta **Ventanas LAFISE (operativa)**, que quedaron duplicadas al subir el estado de cuenta completo. Deja la cadena de saldos en 48,209.76, igual al saldo que reporta el banco. |
+| `2026-12-14_budget_2027_director.sql` | El Budget 2027 del Director de Proyecto: devuelve el parqueo de la linea **6 Property Sale** (se perdio porque es la unica con `kind = 'proceeds'` y la consulta filtraba `'cost'`), deja **enero parejo** en la 0.4 Admin Fee, y manda el **arrastre** de diciembre 2026 al parqueo del 3-ene-2028. Trae candado: correrlo dos veces sumaria los 7,500 de la 0.4 de nuevo. |
