@@ -187,38 +187,33 @@ export function BudgetProposalView() {
   // ⚠️ El editable sigue existiendo solo para quien puede escribir: enseñarle
   // el botón a un viewer es ofrecerle algo que la API le va a rechazar.
   const TABS: [Vista, string, string, string][] = [
-    ["tablero", "Dashboard", `Las cifras de ${anio} de un vistazo`, "bg-[#1161AA] ring-[#163C5E]"],
+    ["tablero", "Dashboard", `The ${anio} figures at a glance`, "bg-[#1161AA] ring-[#163C5E]"],
     [
       "resumen",
-      "Resumen por mes",
-      `El ${anio} mes a mes, con el total del año`,
+      "Month Summary",
+      `${anio} month by month, with the year total`,
       "bg-[#1161AA] ring-[#163C5E]",
     ],
     [
       "meses",
-      "Por mes y proyecto",
-      `Cada línea del Job Cost, de enero a diciembre de ${anio}`,
+      "Month by Month",
+      `Every Job Cost line, January to December ${anio}`,
       "bg-teal-600 ring-teal-700",
     ],
-    [
-      "semanas",
-      "Por semana",
-      `Las 52 semanas de ${anio}, línea por línea`,
-      "bg-teal-600 ring-teal-700",
-    ],
+    ["semanas", "By Week", `The 52 weeks of ${anio}, line by line`, "bg-teal-600 ring-teal-700"],
     [
       "datos",
       "Line Data",
-      "Presupuesto, gastado y cómo se parte el remanente",
+      "Budget, spent, and how the remaining splits",
       "bg-slate-600 ring-slate-700",
     ],
-    ["anio", "Por sección", "El año por sección del WBS", "bg-slate-600 ring-slate-700"],
+    ["anio", "By Section", "The year by WBS section", "bg-slate-600 ring-slate-700"],
     ...(puedeEditar
       ? ([
           [
             "grid",
-            `✎ Editar ${anio}`,
-            `Editar ${anio} con ${anio - 1} al lado`,
+            `✎ Edit ${anio}`,
+            `Edit ${anio} with ${anio - 1} beside it`,
             "bg-[#1161AA] ring-[#0E5490]",
           ],
         ] as [Vista, string, string, string][])
@@ -463,25 +458,25 @@ function Tablero({
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
-          rotulo={`Presupuesto ${d.anio}`}
+          rotulo={`${d.anio} Budget`}
           valor={usd(total)}
-          nota={`${lineas.length} líneas con movimiento`}
+          nota={`${lineas.length} lines with activity`}
           tono="fuerte"
         />
         <Kpi
-          rotulo="Promedio por mes"
+          rotulo="Monthly average"
           valor={usd(conMonto ? total / conMonto : 0)}
-          nota={`${conMonto} de 12 meses con salida`}
+          nota={`${conMonto} of 12 months with outflow`}
         />
         <Kpi
-          rotulo="Mes más alto"
+          rotulo="Peak month"
           valor={usd(meses[iPico])}
-          nota={`${MES[iPico]} · ${total ? ((meses[iPico] / total) * 100).toFixed(0) : 0}% del año`}
+          nota={`${MES[iPico]} · ${total ? ((meses[iPico] / total) * 100).toFixed(0) : 0}% of the year`}
         />
         <Kpi
-          rotulo="Fuera de este año"
+          rotulo="Outside this year"
           valor={usd(t.posterior)}
-          nota="planificado para años posteriores"
+          nota="planned for later years"
           tono="aviso"
         />
       </div>
@@ -489,7 +484,7 @@ function Tablero({
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Cuándo sale la plata */}
         <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">Por trimestre</div>
+          <div className="mb-3 text-sm font-bold text-slate-800">By quarter</div>
           {trimestres.map((v, i) => (
             <div key={`Q${i + 1}`} className="mb-2">
               <div className="flex items-baseline justify-between text-xs">
@@ -512,13 +507,13 @@ function Tablero({
             </div>
           ))}
           <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            El perfil del año: dónde se concentra la salida de caja.
+            The shape of the year: where the cash actually goes out.
           </div>
         </div>
 
         {/* Mes a mes, compacto */}
         <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">Mes a mes</div>
+          <div className="mb-3 text-sm font-bold text-slate-800">Month by month</div>
           <div className="flex h-36 items-end gap-1">
             {meses.map((v, i) => (
               <div key={MES[i]} className="flex flex-1 flex-col items-center gap-1">
@@ -532,7 +527,7 @@ function Tablero({
             ))}
           </div>
           <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            La barra oscura es {MES[iPico]}, el mes más alto.
+            The dark bar is {MES[iPico]}, the peak month.
           </div>
         </div>
       </div>
@@ -540,7 +535,7 @@ function Tablero({
       <div className="grid gap-4 lg:grid-cols-2">
         {/* En qué se va */}
         <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 text-sm font-bold text-slate-800">En qué se va el año</div>
+          <div className="mb-3 text-sm font-bold text-slate-800">Where the year goes</div>
           {secciones.slice(0, 7).map((r) => (
             <div key={r.cat} className="mb-2 flex items-center gap-2 text-xs">
               <span className="w-44 shrink-0 truncate font-semibold text-teal-900" title={r.cat}>
@@ -557,16 +552,16 @@ function Tablero({
           ))}
           {secciones.length > 7 ? (
             <div className="mt-2 text-xs text-slate-400">
-              y {secciones.length - 7} secciones más
+              and {secciones.length - 7} more sections
             </div>
           ) : null}
         </div>
 
         {/* Las cinco que mandan */}
         <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-1 text-sm font-bold text-slate-800">Las cinco mayores</div>
+          <div className="mb-1 text-sm font-bold text-slate-800">The five biggest</div>
           <div className="mb-3 text-xs text-slate-500">
-            Concentran el <b>{concentracion.toFixed(0)}%</b> del presupuesto {d.anio}.
+            They hold <b>{concentracion.toFixed(0)}%</b> of the {d.anio} budget.
           </div>
           <table className="w-full text-xs">
             <tbody>
@@ -628,11 +623,11 @@ function ResumenPorMes({
       {/* El número del año, arriba de todo y en grande. */}
       <div className="rounded-lg border border-[#163C5E] bg-[#1161AA] px-5 py-4 text-white">
         <div className="text-xs font-semibold uppercase tracking-wide text-white/70">
-          Presupuesto {d.anio}
+          {d.anio} Budget
         </div>
         <div className="tabular text-4xl font-bold">{usd(total)}</div>
         <div className="mt-1 text-xs text-white/80">
-          {t.lineas} líneas del Job Cost · {secciones.length} secciones con movimiento
+          {t.lineas} Job Cost lines · {secciones.length} sections with activity
         </div>
       </div>
 
@@ -641,9 +636,9 @@ function ResumenPorMes({
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-slate-100 text-slate-700">
-              <th className="px-3 py-2 text-left font-semibold">Mes</th>
-              <th className="px-3 py-2 text-right font-semibold">Monto</th>
-              <th className="px-3 py-2 text-right font-semibold">% del año</th>
+              <th className="px-3 py-2 text-left font-semibold">Month</th>
+              <th className="px-3 py-2 text-right font-semibold">Amount</th>
+              <th className="px-3 py-2 text-right font-semibold">% of year</th>
               <th className="px-3 py-2 text-left font-semibold">&nbsp;</th>
             </tr>
           </thead>
@@ -678,10 +673,10 @@ function ResumenPorMes({
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-slate-100 text-slate-700">
-              <th className="px-3 py-2 text-left font-semibold">Sección</th>
-              <th className="px-3 py-2 text-right font-semibold">Líneas</th>
-              <th className="px-3 py-2 text-right font-semibold">Monto {d.anio}</th>
-              <th className="px-3 py-2 text-right font-semibold">% del año</th>
+              <th className="px-3 py-2 text-left font-semibold">Section</th>
+              <th className="px-3 py-2 text-right font-semibold">Lines</th>
+              <th className="px-3 py-2 text-right font-semibold">{d.anio} amount</th>
+              <th className="px-3 py-2 text-right font-semibold">% of year</th>
             </tr>
           </thead>
           <tbody>
@@ -710,16 +705,16 @@ function ResumenPorMes({
       {/* ⚠️ Lo que NO entra en el año, dicho sin rodeos: un dueño que ve
           «4.3 M» tiene que saber que hay plata del proyecto esperando afuera. */}
       <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
-        <div className="font-semibold text-amber-900">Fuera de {d.anio}</div>
+        <div className="font-semibold text-amber-900">Outside {d.anio}</div>
         <div className="mt-1 text-amber-800">
-          El proyecto tiene <b className="tabular">{usd(t.remanente)}</b> por gastar en total. De
-          eso, <b className="tabular">{usd(total)}</b> está planificado en {d.anio} y{" "}
-          <b className="tabular">{usd(t.posterior)}</b> queda para años posteriores.
+          The project has <b className="tabular">{usd(t.remanente)}</b> left to spend in total. Of
+          that, <b className="tabular">{usd(total)}</b> is planned for {d.anio} and{" "}
+          <b className="tabular">{usd(t.posterior)}</b> sits in later years.
           {t.sin_ubicar > 0.5 || t.sin_ubicar < -0.5 ? (
             <>
               {" "}
-              Hay <b className="tabular">{usd(t.sin_ubicar)}</b> que el cronograma no ubica en
-              ningún año.
+              There is <b className="tabular">{usd(t.sin_ubicar)}</b> the schedule does not place in
+              any year.
             </>
           ) : null}
         </div>

@@ -7,9 +7,9 @@ export default function BudgetProposalPage() {
   return (
     <AppShell>
       <p className="mb-2 text-xs text-slate-500">
-        El presupuesto del año, armado desde el Job Cost y el cronograma. Empieza por el{" "}
-        <b>Dashboard</b>; abajo están el resumen por mes, el detalle por proyecto y la vista
-        semanal. Cambiá el año y se recalcula. Esta pantalla no modifica nada.
+        The year&apos;s budget, built from the Job Cost and the schedule. Start on the{" "}
+        <b>Dashboard</b>; below it are the month summary, the detail by project and the weekly view.
+        Change the year and it recalculates. This screen changes nothing.
       </p>
       <BudgetProposalView />
     </AppShell>

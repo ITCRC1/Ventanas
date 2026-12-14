@@ -69,7 +69,7 @@ const NAV: NavItem[] = [
     // siendo `view.budget`. El año del rótulo es el que se presenta hoy; la
     // pantalla sigue sirviendo cualquier año desde su selector.
     label: "Budget 2027",
-    hint: "El presupuesto del año: tablero, meses, semanas y detalle",
+    hint: "The year's budget: dashboard, months, weeks and detail",
     perm: "view.budget",
   },
   // La grilla vive como sub-tab DENTRO de Budget Proposal (pedido del owner,
