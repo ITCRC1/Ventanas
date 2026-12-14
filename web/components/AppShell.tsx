@@ -64,8 +64,12 @@ const NAV: NavItem[] = [
   // nadie usa.
   {
     href: "/budget-proposal",
-    label: "Budget Proposal",
-    hint: "The year by week, from the schedule and the LEDGER",
+    // Owner, 2026-12-14: «renombrarla como Budget 2027». La ruta NO cambia:
+    // renombrarla rompería los enlaces que ya circulan y el permiso sigue
+    // siendo `view.budget`. El año del rótulo es el que se presenta hoy; la
+    // pantalla sigue sirviendo cualquier año desde su selector.
+    label: "Budget 2027",
+    hint: "El presupuesto del año: tablero, meses, semanas y detalle",
     perm: "view.budget",
   },
   // La grilla vive como sub-tab DENTRO de Budget Proposal (pedido del owner,

@@ -37,7 +37,7 @@ import { BudgetGridView } from "./BudgetGridView";
 
 const MES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-type Vista = "datos" | "meses" | "anio" | "grid";
+type Vista = "tablero" | "resumen" | "meses" | "semanas" | "datos" | "anio" | "grid";
 
 /** Los tramos del remanente: qué son, de dónde salen y cómo se leen por línea.
  *
@@ -119,8 +119,10 @@ export function BudgetProposalView() {
   const ahora = new Date().getFullYear();
   const [anio, setAnio] = useState(ahora + 1);
   const [soloConMonto, setSoloConMonto] = useState(false);
-  const [vista, setVista] = useState<Vista>("datos");
-  const [porSemana, setPorSemana] = useState(false);
+  // ⚠️ Arranca en el RESUMEN, no en Line Data. Esta pantalla se le muestra a
+  // los dueños (owner, 2026-12-14: «es para presentar a los dueños»), y lo
+  // primero que se ve no puede ser la grilla de trabajo.
+  const [vista, setVista] = useState<Vista>("tablero");
   const [abierto, setAbierto] = useState<Tramo | null>(null);
   const q = useBudgetProposal(anio);
   const d = q.data;
@@ -177,35 +179,50 @@ export function BudgetProposalView() {
   // blanco y no se leía como un botón —el owner no los encontraba—. El de
   // edición va en azul porque es el único que ESCRIBE: conviene que se
   // distinga de un vistazo de los que solo muestran.
+  // Los tres primeros son los de PRESENTACION, en el orden en que se cuenta
+  // el presupuesto a un dueño: cuánto es y cuándo sale, después en qué, y al
+  // final el detalle semanal. Line Data y la grilla son de trabajo y van
+  // atrás.
+  //
+  // ⚠️ El editable sigue existiendo solo para quien puede escribir: enseñarle
+  // el botón a un viewer es ofrecerle algo que la API le va a rechazar.
   const TABS: [Vista, string, string, string][] = [
+    ["tablero", "Dashboard", `Las cifras de ${anio} de un vistazo`, "bg-[#1161AA] ring-[#163C5E]"],
+    [
+      "resumen",
+      "Resumen por mes",
+      `El ${anio} mes a mes, con el total del año`,
+      "bg-[#1161AA] ring-[#163C5E]",
+    ],
+    [
+      "meses",
+      "Por mes y proyecto",
+      `Cada línea del Job Cost, de enero a diciembre de ${anio}`,
+      "bg-teal-600 ring-teal-700",
+    ],
+    [
+      "semanas",
+      "Por semana",
+      `Las 52 semanas de ${anio}, línea por línea`,
+      "bg-teal-600 ring-teal-700",
+    ],
     [
       "datos",
       "Line Data",
-      "Budget, spent, and how the remaining splits",
-      "bg-teal-600 ring-teal-700",
+      "Presupuesto, gastado y cómo se parte el remanente",
+      "bg-slate-600 ring-slate-700",
     ],
+    ["anio", "Por sección", "El año por sección del WBS", "bg-slate-600 ring-slate-700"],
     ...(puedeEditar
       ? ([
           [
             "grid",
-            `✎ Edit ${anio}`,
-            `Edit ${anio} with ${anio - 1} beside it`,
+            `✎ Editar ${anio}`,
+            `Editar ${anio} con ${anio - 1} al lado`,
             "bg-[#1161AA] ring-[#0E5490]",
           ],
         ] as [Vista, string, string, string][])
       : []),
-    [
-      "meses",
-      "Month by Month",
-      `The ${anio} proposal, January to December`,
-      "bg-teal-600 ring-teal-700",
-    ],
-    [
-      "anio",
-      `Budget ${anio}`,
-      "How the year is shaping up, by section",
-      "bg-[#1161AA] ring-[#163C5E]",
-    ],
   ];
 
   return (
@@ -338,16 +355,6 @@ export function BudgetProposalView() {
             </button>
           );
         })}
-        {vista === "meses" ? (
-          <label className="ml-auto flex items-center gap-1 text-xs text-slate-600">
-            <input
-              type="checkbox"
-              checked={porSemana}
-              onChange={(e) => setPorSemana(e.target.checked)}
-            />
-            By week
-          </label>
-        ) : null}
       </div>
 
       {/* La grilla trae su propio contenedor y su propio scroll: meterla dentro
@@ -356,18 +363,366 @@ export function BudgetProposalView() {
         className={
           vista === "grid"
             ? ""
-            : "max-h-[68vh] overflow-auto rounded-lg border border-slate-200 bg-white"
+            : vista === "resumen" || vista === "tablero"
+              ? ""
+              : "max-h-[68vh] overflow-auto rounded-lg border border-slate-200 bg-white"
         }
       >
-        {vista === "datos" ? (
+        {vista === "tablero" ? (
+          <Tablero d={d} porCat={porCat} />
+        ) : vista === "resumen" ? (
+          <ResumenPorMes d={d} porCat={porCat} />
+        ) : vista === "datos" ? (
           <TablaDatos d={d} porCat={porCat} />
         ) : vista === "meses" ? (
-          <TablaMeses d={d} porCat={porCat} bandas={bandas} porSemana={porSemana} />
+          <TablaMeses d={d} porCat={porCat} bandas={bandas} porSemana={false} />
+        ) : vista === "semanas" ? (
+          <TablaMeses d={d} porCat={porCat} bandas={bandas} porSemana={true} />
         ) : vista === "anio" ? (
           <TablaAnio d={d} porCat={porCat} />
         ) : (
           <BudgetGridView anio={anio} />
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Dashboard del año: las cifras de un vistazo ──────────────────────────
+ *
+ * Owner, 2026-12-14: «métricas tipo dashboard del budget 2027». Es lo primero
+ * que se abre, así que responde las cuatro preguntas que hace un dueño antes
+ * de mirar un número: cuánto es, cuándo sale, en qué se va, y qué queda fuera.
+ *
+ * ⚠️ SOLO el año elegido. Nada de acumulados del proyecto: eso vive en el
+ * Dashboard general y mezclarlos acá es como se lee mal una cifra.
+ *
+ * Todo sale del mismo payload que las otras vistas: ni un número se recalcula
+ * por su cuenta.                                                            */
+
+function Kpi({
+  rotulo,
+  valor,
+  nota,
+  tono = "normal",
+}: {
+  rotulo: string;
+  valor: string;
+  nota?: string;
+  tono?: "normal" | "fuerte" | "aviso";
+}) {
+  const piel =
+    tono === "fuerte"
+      ? "border-[#163C5E] bg-[#1161AA] text-white"
+      : tono === "aviso"
+        ? "border-amber-300 bg-amber-50 text-amber-900"
+        : "border-slate-200 bg-white text-slate-800";
+  const sec =
+    tono === "fuerte" ? "text-white/70" : tono === "aviso" ? "text-amber-700" : "text-slate-500";
+  return (
+    <div className={`rounded-lg border px-4 py-3 ${piel}`}>
+      <div className={`text-[11px] font-semibold uppercase tracking-wide ${sec}`}>{rotulo}</div>
+      <div className="tabular mt-0.5 text-2xl font-bold">{valor}</div>
+      {nota ? <div className={`mt-0.5 text-xs ${sec}`}>{nota}</div> : null}
+    </div>
+  );
+}
+
+function Tablero({
+  d,
+  porCat,
+}: {
+  d: NonNullable<ReturnType<typeof useBudgetProposal>["data"]>;
+  porCat: [string, BudgetProposalRow[]][];
+}) {
+  const t = d.totales;
+  const filas = d.filas ?? [];
+  const meses = filas.reduce(
+    (acc, f) => porMes(f).map((v, i) => acc[i] + v),
+    Array(12).fill(0) as number[],
+  );
+  const total = meses.reduce((a, b) => a + b, 0);
+  const conMonto = meses.filter((v) => v > 0.5).length;
+  const iPico = meses.indexOf(Math.max(...meses));
+  const trimestres = [0, 1, 2, 3].map((q) =>
+    meses.slice(q * 3, q * 3 + 3).reduce((a, b) => a + b, 0),
+  );
+  const lineas = filas
+    .filter((f) => f.propuesta_total > 0.5)
+    .sort((a, b) => b.propuesta_total - a.propuesta_total);
+  const top5 = lineas.slice(0, 5);
+  const concentracion = total ? (top5.reduce((s, f) => s + f.propuesta_total, 0) / total) * 100 : 0;
+  const secciones = porCat
+    .map(([cat, ls]) => ({ cat, total: ls.reduce((s, f) => s + f.propuesta_total, 0) }))
+    .filter((x) => x.total > 0.5)
+    .sort((a, b) => b.total - a.total);
+  const pico = Math.max(...meses, 1);
+  const picoQ = Math.max(...trimestres, 1);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi
+          rotulo={`Presupuesto ${d.anio}`}
+          valor={usd(total)}
+          nota={`${lineas.length} líneas con movimiento`}
+          tono="fuerte"
+        />
+        <Kpi
+          rotulo="Promedio por mes"
+          valor={usd(conMonto ? total / conMonto : 0)}
+          nota={`${conMonto} de 12 meses con salida`}
+        />
+        <Kpi
+          rotulo="Mes más alto"
+          valor={usd(meses[iPico])}
+          nota={`${MES[iPico]} · ${total ? ((meses[iPico] / total) * 100).toFixed(0) : 0}% del año`}
+        />
+        <Kpi
+          rotulo="Fuera de este año"
+          valor={usd(t.posterior)}
+          nota="planificado para años posteriores"
+          tono="aviso"
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Cuándo sale la plata */}
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="mb-3 text-sm font-bold text-slate-800">Por trimestre</div>
+          {trimestres.map((v, i) => (
+            <div key={`Q${i + 1}`} className="mb-2">
+              <div className="flex items-baseline justify-between text-xs">
+                <span className="font-semibold text-slate-600">
+                  Q{i + 1} · {MES[i * 3]}–{MES[i * 3 + 2]}
+                </span>
+                <span className="tabular font-semibold text-slate-800">
+                  {usd(v)}
+                  <span className="ml-2 font-normal text-slate-400">
+                    {total ? `${((v / total) * 100).toFixed(0)}%` : ""}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-1 h-2.5 rounded-sm bg-slate-100">
+                <div
+                  className="h-2.5 rounded-sm bg-[#1161AA]"
+                  style={{ width: `${(v / picoQ) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+          <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+            El perfil del año: dónde se concentra la salida de caja.
+          </div>
+        </div>
+
+        {/* Mes a mes, compacto */}
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="mb-3 text-sm font-bold text-slate-800">Mes a mes</div>
+          <div className="flex h-36 items-end gap-1">
+            {meses.map((v, i) => (
+              <div key={MES[i]} className="flex flex-1 flex-col items-center gap-1">
+                <div
+                  title={`${MES[i]}: ${usd(v)}`}
+                  className={`w-full rounded-t-sm ${i === iPico ? "bg-[#163C5E]" : "bg-[#1161AA]"}`}
+                  style={{ height: `${Math.max((v / pico) * 100, v ? 2 : 0)}%` }}
+                />
+                <span className="text-[9px] text-slate-500">{MES[i].slice(0, 1)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+            La barra oscura es {MES[iPico]}, el mes más alto.
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* En qué se va */}
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="mb-3 text-sm font-bold text-slate-800">En qué se va el año</div>
+          {secciones.slice(0, 7).map((r) => (
+            <div key={r.cat} className="mb-2 flex items-center gap-2 text-xs">
+              <span className="w-44 shrink-0 truncate font-semibold text-teal-900" title={r.cat}>
+                {r.cat}
+              </span>
+              <div className="h-2.5 flex-1 rounded-sm bg-slate-100">
+                <div
+                  className="h-2.5 rounded-sm bg-teal-600"
+                  style={{ width: `${(r.total / (secciones[0]?.total || 1)) * 100}%` }}
+                />
+              </div>
+              <span className="tabular w-24 shrink-0 text-right font-semibold">{usd(r.total)}</span>
+            </div>
+          ))}
+          {secciones.length > 7 ? (
+            <div className="mt-2 text-xs text-slate-400">
+              y {secciones.length - 7} secciones más
+            </div>
+          ) : null}
+        </div>
+
+        {/* Las cinco que mandan */}
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="mb-1 text-sm font-bold text-slate-800">Las cinco mayores</div>
+          <div className="mb-3 text-xs text-slate-500">
+            Concentran el <b>{concentracion.toFixed(0)}%</b> del presupuesto {d.anio}.
+          </div>
+          <table className="w-full text-xs">
+            <tbody>
+              {top5.map((f) => (
+                <tr key={f.wbs_code} className="border-b border-slate-100">
+                  <td className="py-1.5 pr-2 font-mono text-slate-400">{f.wbs_code}</td>
+                  <td className="py-1.5 pr-2 font-semibold text-slate-700">{f.title}</td>
+                  <td className="tabular py-1.5 text-right font-bold">{usd(f.propuesta_total)}</td>
+                  <td className="tabular w-12 py-1.5 text-right text-slate-400">
+                    {total ? `${((f.propuesta_total / total) * 100).toFixed(0)}%` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Resumen por mes: la vista que se le muestra a los dueños ──────────────
+ *
+ * Owner, 2026-12-14: «es para presentar a los dueños». Por eso NO es una
+ * grilla: es el año contado en tres pasos —cuánto es, cuándo sale, en qué se
+ * va— con los números grandes y sin columnas que haya que descifrar.
+ *
+ * Lee el MISMO payload que las demás vistas. Ni un número se calcula aparte:
+ * si alguna vez difiere de «Por mes y proyecto», es que alguien duplicó la
+ * cuenta.                                                                   */
+
+function ResumenPorMes({
+  d,
+  porCat,
+}: {
+  d: NonNullable<ReturnType<typeof useBudgetProposal>["data"]>;
+  porCat: [string, BudgetProposalRow[]][];
+}) {
+  const t = d.totales;
+  const meses = (d.filas ?? []).reduce(
+    (acc, f) => porMes(f).map((v, i) => acc[i] + v),
+    Array(12).fill(0) as number[],
+  );
+  const total = meses.reduce((a, b) => a + b, 0);
+  const pico = Math.max(...meses, 1);
+  // Las secciones con plata, de mayor a menor: a un dueño le importa en qué se
+  // va el año, no el orden del WBS.
+  const secciones = porCat
+    .map(([cat, ls]) => ({
+      cat,
+      total: ls.reduce((s, f) => s + f.propuesta_total, 0),
+      n: ls.length,
+    }))
+    .filter((x) => x.total > 0.5)
+    .sort((a, b) => b.total - a.total);
+
+  return (
+    <div className="space-y-4">
+      {/* El número del año, arriba de todo y en grande. */}
+      <div className="rounded-lg border border-[#163C5E] bg-[#1161AA] px-5 py-4 text-white">
+        <div className="text-xs font-semibold uppercase tracking-wide text-white/70">
+          Presupuesto {d.anio}
+        </div>
+        <div className="tabular text-4xl font-bold">{usd(total)}</div>
+        <div className="mt-1 text-xs text-white/80">
+          {t.lineas} líneas del Job Cost · {secciones.length} secciones con movimiento
+        </div>
+      </div>
+
+      {/* Los doce meses, con barra para que el perfil del año se vea solo. */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="bg-slate-100 text-slate-700">
+              <th className="px-3 py-2 text-left font-semibold">Mes</th>
+              <th className="px-3 py-2 text-right font-semibold">Monto</th>
+              <th className="px-3 py-2 text-right font-semibold">% del año</th>
+              <th className="px-3 py-2 text-left font-semibold">&nbsp;</th>
+            </tr>
+          </thead>
+          <tbody>
+            {meses.map((v, i) => (
+              <tr key={MES[i]} className="border-b border-slate-100">
+                <td className="px-3 py-1.5 font-semibold text-slate-700">{MES[i]}</td>
+                <td className="tabular px-3 py-1.5 text-right font-semibold">{v ? usd(v) : "—"}</td>
+                <td className="tabular px-3 py-1.5 text-right text-slate-500">
+                  {v && total ? `${((v / total) * 100).toFixed(1)}%` : ""}
+                </td>
+                <td className="w-1/2 px-3 py-1.5">
+                  <div
+                    className="h-3 rounded-sm bg-[#1161AA]"
+                    style={{ width: `${Math.max((v / pico) * 100, v ? 1 : 0)}%` }}
+                  />
+                </td>
+              </tr>
+            ))}
+            <tr className="bg-[#1161AA] font-bold text-white">
+              <td className="px-3 py-2">TOTAL {d.anio}</td>
+              <td className="tabular px-3 py-2 text-right">{usd(total)}</td>
+              <td className="px-3 py-2 text-right">100%</td>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* En qué se va el año. */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="bg-slate-100 text-slate-700">
+              <th className="px-3 py-2 text-left font-semibold">Sección</th>
+              <th className="px-3 py-2 text-right font-semibold">Líneas</th>
+              <th className="px-3 py-2 text-right font-semibold">Monto {d.anio}</th>
+              <th className="px-3 py-2 text-right font-semibold">% del año</th>
+            </tr>
+          </thead>
+          <tbody>
+            {secciones.map((r) => (
+              <tr key={r.cat} className="border-b border-slate-100 hover:bg-slate-50">
+                <td className="px-3 py-1.5 font-semibold text-teal-900">{r.cat.toUpperCase()}</td>
+                <td className="tabular px-3 py-1.5 text-right text-slate-400">{r.n}</td>
+                <td className="tabular px-3 py-1.5 text-right font-semibold">{usd(r.total)}</td>
+                <td className="tabular px-3 py-1.5 text-right text-slate-500">
+                  {total ? `${((r.total / total) * 100).toFixed(1)}%` : ""}
+                </td>
+              </tr>
+            ))}
+            <tr className="bg-slate-800 font-bold text-white">
+              <td className="px-3 py-2">TOTAL</td>
+              <td className="tabular px-3 py-2 text-right">
+                {secciones.reduce((s, r) => s + r.n, 0)}
+              </td>
+              <td className="tabular px-3 py-2 text-right">{usd(total)}</td>
+              <td className="px-3 py-2 text-right">100%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* ⚠️ Lo que NO entra en el año, dicho sin rodeos: un dueño que ve
+          «4.3 M» tiene que saber que hay plata del proyecto esperando afuera. */}
+      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
+        <div className="font-semibold text-amber-900">Fuera de {d.anio}</div>
+        <div className="mt-1 text-amber-800">
+          El proyecto tiene <b className="tabular">{usd(t.remanente)}</b> por gastar en total. De
+          eso, <b className="tabular">{usd(total)}</b> está planificado en {d.anio} y{" "}
+          <b className="tabular">{usd(t.posterior)}</b> queda para años posteriores.
+          {t.sin_ubicar > 0.5 || t.sin_ubicar < -0.5 ? (
+            <>
+              {" "}
+              Hay <b className="tabular">{usd(t.sin_ubicar)}</b> que el cronograma no ubica en
+              ningún año.
+            </>
+          ) : null}
+        </div>
       </div>
     </div>
   );

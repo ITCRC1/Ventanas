@@ -7,8 +7,9 @@ export default function BudgetProposalPage() {
   return (
     <AppShell>
       <p className="mb-2 text-xs text-slate-500">
-        Weekly budget proposal: what the schedule already holds for the milestones, and what the
-        LEDGER says the lines paid every month actually cost. Change the year and it recalculates.
+        El presupuesto del año, armado desde el Job Cost y el cronograma. Empieza por el{" "}
+        <b>Dashboard</b>; abajo están el resumen por mes, el detalle por proyecto y la vista
+        semanal. Cambiá el año y se recalcula. Esta pantalla no modifica nada.
       </p>
       <BudgetProposalView />
     </AppShell>

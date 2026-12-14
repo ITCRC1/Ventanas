@@ -56,8 +56,8 @@ export const BLOQUES: BloquePermisos[] = [
     pantallas: [{ code: "view.planning", label: "Planning" }],
   },
   {
-    tab: "Budget Proposal",
-    pantallas: [{ code: "view.budget", label: "Budget Proposal" }],
+    tab: "Budget 2027",
+    pantallas: [{ code: "view.budget", label: "Budget 2027" }],
     acciones: [
       { code: "budget.edit", label: "Create budget versions" },
       { code: "schedule.edit", label: "Edit the weekly grid" },
