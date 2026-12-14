@@ -265,7 +265,11 @@ export function BudgetProposalView() {
 
         {/* Los cuatro tramos del remanente, y el control de que cierren.
             Cada uno se abre: muestra de dónde sale y qué líneas lo componen. */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-teal-200 bg-white/60 px-3 py-2 text-xs sm:grid-cols-6">
+        <div
+          className={`grid grid-cols-2 gap-x-4 gap-y-1 border-t border-teal-200 bg-white/60 px-3 py-2 text-xs ${
+            vista === "grid" ? "sm:grid-cols-6" : "sm:grid-cols-5"
+          }`}
+        >
           {(
             [
               ["remanente", t.remanente],
@@ -273,7 +277,10 @@ export function BudgetProposalView() {
               ["arrastre", t.arrastre],
               ["plan", t.plan],
               ["posterior", t.posterior],
-              ["sin_ubicar", t.sin_ubicar],
+              // Unplaced es un control del cronograma, no una cifra del año:
+              // sale solo mientras se edita. En las vistas de presentación
+              // era un número rojo que el dueño no sabe leer.
+              ...(vista === "grid" ? ([["sin_ubicar", t.sin_ubicar]] as [Tramo, number][]) : []),
             ] as [Tramo, number][]
           ).map(([k, v]) => {
             const tr = TRAMOS[k];
