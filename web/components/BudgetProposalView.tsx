@@ -933,6 +933,13 @@ function TablaMeses({
         <tr className="bg-[#005C40] text-white">
           <th className="sticky left-0 z-20 bg-[#005C40] px-2 py-1 text-left">WBS</th>
           <th className="px-2 py-1 text-left">Task</th>
+          {/* Referencia del Job Cost, antes de los meses: de dónde sale el
+              remanente que el año reparte. Variance = Revised − Spent. */}
+          <th className="border-l border-white/30 bg-[#004932] px-2 py-1 text-right">
+            Budget revised
+          </th>
+          <th className="bg-[#004932] px-2 py-1 text-right">Spent</th>
+          <th className="border-r border-white/30 bg-[#004932] px-2 py-1 text-right">Variance</th>
           {porSemana
             ? bandas.map((b) => (
                 <th
@@ -955,7 +962,7 @@ function TablaMeses({
         {porCat.map(([cat, ls]) => (
           <Fragment key={cat}>
             <tr className="bg-[#F0F1EB]">
-              <td colSpan={3 + ncols} className="px-2 py-1 font-semibold text-teal-900">
+              <td colSpan={6 + ncols} className="px-2 py-1 font-semibold text-teal-900">
                 {cat.toUpperCase()}
               </td>
             </tr>
@@ -977,6 +984,19 @@ function TablaMeses({
                     {f.wbs_code}
                   </td>
                   <td className="whitespace-nowrap px-2">{f.title}</td>
+                  <td className="tabular border-l border-slate-200 bg-slate-50/70 px-2 text-right text-slate-600">
+                    {f.budget_revised ? usd(f.budget_revised) : ""}
+                  </td>
+                  <td className="tabular bg-slate-50/70 px-2 text-right text-slate-600">
+                    {f.spend ? usd(f.spend) : ""}
+                  </td>
+                  <td
+                    className={`tabular border-r border-slate-200 bg-slate-50/70 px-2 text-right font-semibold ${
+                      f.remaining < -0.5 ? "text-red-600" : "text-slate-700"
+                    }`}
+                  >
+                    {f.remaining ? usd(f.remaining) : ""}
+                  </td>
                   {vs.map((v, i) => (
                     <td key={i} className={`tabular px-2 text-right ${porSemana ? "text-xs" : ""}`}>
                       {v ? usd(v) : ""}
@@ -991,6 +1011,15 @@ function TablaMeses({
             <tr className="bg-[#D8F4E6] font-semibold">
               <td className="sticky left-0 z-10 bg-[#D8F4E6] px-2" />
               <td className="whitespace-nowrap px-2">Subtotal {cat}</td>
+              <td className="tabular border-l border-white/40 px-2 text-right">
+                {usd(ls.reduce((x, f) => x + f.budget_revised, 0))}
+              </td>
+              <td className="tabular px-2 text-right">
+                {usd(ls.reduce((x, f) => x + f.spend, 0))}
+              </td>
+              <td className="tabular border-r border-white/40 px-2 text-right">
+                {usd(ls.reduce((x, f) => x + f.remaining, 0))}
+              </td>
               {suma(ls).map((v, i) => (
                 <td key={i} className="tabular px-2 text-right">
                   {v ? usd(v) : ""}
@@ -1005,6 +1034,13 @@ function TablaMeses({
         <tr className="bg-[#005C40] font-bold text-white">
           <td className="sticky left-0 z-10 bg-[#005C40] px-2" />
           <td className="whitespace-nowrap px-2">TOTAL {d.anio}</td>
+          <td className="tabular border-l border-white/40 px-2 text-right">
+            {usd(d.totales.budget_revised)}
+          </td>
+          <td className="tabular px-2 text-right">{usd(d.totales.spend)}</td>
+          <td className="tabular border-r border-white/40 px-2 text-right">
+            {usd(d.totales.remanente)}
+          </td>
           {suma(porCat.flatMap(([, ls]) => ls)).map((v, i) => (
             <td key={i} className="tabular px-2 text-right">
               {v ? usd(v) : ""}
