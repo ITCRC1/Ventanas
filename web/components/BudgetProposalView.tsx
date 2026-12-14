@@ -992,7 +992,13 @@ function TablaMeses({
                   </td>
                   <td
                     className={`tabular border-r border-slate-200 bg-slate-50/70 px-2 text-right font-semibold ${
-                      f.remaining < -0.5 ? "text-red-600" : "text-slate-700"
+                      // ⚠️ Rojo solo si una línea de GASTO se pasó. Property
+                      // Sale es un ingreso: presupuesto negativo y variance
+                      // negativa por diseño, y pintarla de rojo la haría
+                      // parecer un sobregiro de 480,000 delante del dueño.
+                      f.budget_revised > 0.5 && f.remaining < -0.5
+                        ? "text-red-600"
+                        : "text-slate-700"
                     }`}
                   >
                     {f.remaining ? usd(f.remaining) : ""}
